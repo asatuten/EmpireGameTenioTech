@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:Empire.App.ViewModels"
+             x:Class="Empire.App.Views.SettingsPage"
+             x:DataType="vm:SettingsViewModel"
+             Title="Settings">
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="16">
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Game server" Style="{StaticResource Heading}" SemanticProperties.HeadingLevel="Level2" />
+                    <Entry Text="{Binding ServerUrl}" Keyboard="Url" IsTextPredictionEnabled="False" IsSpellCheckEnabled="False"
+                           Placeholder="https://empire.example.com" SemanticProperties.Description="Server URL" />
+                    <Label Text="{Binding DefaultUrl, StringFormat='Default: {0}'}" Style="{StaticResource Muted}" FontSize="13" />
+                    <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                        <Button Text="Save" Command="{Binding SaveCommand}" />
+                        <Button Grid.Column="1" Text="Test" Style="{StaticResource SecondaryButton}" Command="{Binding TestCommand}"
+                                SemanticProperties.Description="Test connection to the server" />
+                        <Button Grid.Column="2" Text="Reset" Style="{StaticResource SecondaryButton}" Command="{Binding ResetCommand}"
+                                SemanticProperties.Description="Reset to the default server" />
+                    </Grid>
+                    <ActivityIndicator IsRunning="{Binding IsTesting}" IsVisible="{Binding IsTesting}" />
+                    <Label Text="{Binding Status}" IsVisible="{Binding Status, Converter={toolkit:IsStringNotNullOrEmptyConverter}}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Appearance" Style="{StaticResource Heading}" SemanticProperties.HeadingLevel="Level2" />
+                    <Picker ItemsSource="{Binding ThemeOptions}"
+                            SelectedIndex="{Binding ThemeIndex}" Title="Theme" SemanticProperties.Description="Theme" />
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout Spacing="2" HorizontalOptions="Center">
+                <Label Text="{Binding Version}" Style="{StaticResource Muted}" HorizontalOptions="Center" />
+                <Label Text="{Binding DeviceId}" Style="{StaticResource Muted}" FontSize="12" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

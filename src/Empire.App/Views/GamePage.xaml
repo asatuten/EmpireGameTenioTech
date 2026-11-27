@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:RoomPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+                xmlns:vm="clr-namespace:Empire.App.ViewModels"
+                xmlns:views="clr-namespace:Empire.App.Views"
+                x:Class="Empire.App.Views.GamePage"
+                x:DataType="vm:GameViewModel"
+                Title="Empire">
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+        <views:ConnectionBanner />
+
+        <!-- Whose turn -->
+        <Border x:Name="TurnBanner" Grid.Row="1" Margin="12,10,12,0" Style="{StaticResource Card}">
+            <Border.Triggers>
+                <DataTrigger TargetType="Border" Binding="{Binding IsMyTurn}" Value="True">
+                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Gold}, Dark={StaticResource GoldBright}}" />
+                    <Setter Property="StrokeThickness" Value="3" />
+                </DataTrigger>
+            </Border.Triggers>
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10">
+                <Label Text="{Binding TurnText}" FontSize="18" FontAttributes="Bold" LineBreakMode="WordWrap"
+                       SemanticProperties.HeadingLevel="Level1" />
+                <Label Grid.Column="1" Text="{Binding TurnCountdown}" Style="{StaticResource Countdown}" FontSize="30"
+                       IsVisible="{Binding HasTurnTimer}" VerticalOptions="Center"
+                       SemanticProperties.Description="{Binding TurnCountdown, StringFormat='{0} seconds left in this turn'}" />
+                <ProgressBar Grid.Row="1" Grid.ColumnSpan="2" Progress="{Binding TurnProgress}" IsVisible="{Binding HasTurnTimer}" Margin="0,6,0,0" />
+                <VerticalStackLayout Grid.Row="2" Grid.ColumnSpan="2" Margin="0,6,0,0">
+                    <Label Text="{Binding MyStatus}" Style="{StaticResource Muted}" />
+                    <Label Text="{Binding YourName, StringFormat='Your secret name: {0}'}" Style="{StaticResource Muted}" />
+                </VerticalStackLayout>
+            </Grid>
+        </Border>
+
+        <!-- Tabs -->
+        <Grid Grid.Row="2" ColumnDefinitions="*,*,*" ColumnSpacing="6" Margin="12,10,12,4">
+            <Button Text="Empires" Style="{StaticResource TabButton}" Command="{Binding ShowTabCommand}" CommandParameter="empires"
+                    SemanticProperties.Description="Show empires">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsEmpiresTab}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Royal}, Dark={StaticResource GoldBright}}" />
+                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource RoyalDeep}}" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            <Button Grid.Column="1" Text="Guess log" Style="{StaticResource TabButton}" Command="{Binding ShowTabCommand}" CommandParameter="log"
+                    SemanticProperties.Description="Show guess log">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsLogTab}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Royal}, Dark={StaticResource GoldBright}}" />
+                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource RoyalDeep}}" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+            <Button Grid.Column="2" Text="{Binding ChatTabTitle}" Style="{StaticResource TabButton}" Command="{Binding ShowTabCommand}" CommandParameter="chat"
+                    SemanticProperties.Description="{Binding ChatTabTitle, StringFormat='Empire {0}'}">
+                <Button.Triggers>
+                    <DataTrigger TargetType="Button" Binding="{Binding IsChatTab}" Value="True">
+                        <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource Royal}, Dark={StaticResource GoldBright}}" />
+                        <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource RoyalDeep}}" />
+                    </DataTrigger>
+                </Button.Triggers>
+            </Button>
+        </Grid>
+
+        <!-- Empires -->
+        <Grid Grid.Row="3" RowDefinitions="Auto,*" IsVisible="{Binding IsEmpiresTab}">
+            <Border Style="{StaticResource Card}" Margin="12,4" Padding="10" IsVisible="{Binding HasNameList}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Names (easy mode)" Style="{StaticResource Muted}" />
+                    <FlexLayout BindableLayout.ItemsSource="{Binding NameList}" Wrap="Wrap">
+                        <BindableLayout.ItemTemplate>
+                            <DataTemplate x:DataType="x:String">
+                                <Label Text="{Binding .}" Margin="0,0,14,2" FontAttributes="Bold" />
+                            </DataTemplate>
+                        </BindableLayout.ItemTemplate>
+                    </FlexLayout>
+                </VerticalStackLayout>
+            </Border>
+            <CollectionView x:Name="EmpireList" Grid.Row="1" ItemsSource="{Binding Empires}" Margin="12,4">
+                <CollectionView.ItemsLayout>
+                    <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+                </CollectionView.ItemsLayout>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:EmpireItem">
+                        <Border Style="{StaticResource Card}" SemanticProperties.Description="{Binding Accessible}">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:GameViewModel}}, Path=SelectTargetCommand, x:DataType=vm:GameViewModel}"
+                                                      CommandParameter="{Binding .}" />
+                            </Border.GestureRecognizers>
+                            <Border.Triggers>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsMyEmpire}" Value="True">
+                                    <Setter Property="BackgroundColor" Value="{AppThemeBinding Light={StaticResource ParchmentDim}, Dark=#2C2050}" />
+                                </DataTrigger>
+                                <DataTrigger TargetType="Border" Binding="{Binding IsSelected}" Value="True">
+                                    <Setter Property="Stroke" Value="{AppThemeBinding Light={StaticResource Gold}, Dark={StaticResource GoldBright}}" />
+                                    <Setter Property="StrokeThickness" Value="4" />
+                                </DataTrigger>
+                            </Border.Triggers>
+                            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="10">
+                                <Label Text="👑" FontSize="26" VerticalOptions="Center" Grid.RowSpan="2" />
+                                <Label Grid.Column="1" Text="{Binding Name}" FontSize="20" FontAttributes="Bold" />
+                                <Label Grid.Column="1" Grid.Row="1" Text="{Binding SizeText}" Style="{StaticResource Muted}" />
+                                <Label Grid.Column="2" Text="{Binding Badge}" FontAttributes="Bold" VerticalOptions="Center"
+                                       TextColor="{AppThemeBinding Light={StaticResource Gold}, Dark={StaticResource GoldBright}}" />
+                                <Label Grid.Column="2" Grid.Row="1" Text="Tap to target" Style="{StaticResource Muted}" FontSize="12"
+                                       IsVisible="{Binding CanTarget}" />
+                                <Label Grid.Column="1" Grid.ColumnSpan="2" Grid.Row="2" Text="{Binding SubjectsText}" Margin="0,6,0,0"
+                                       IsVisible="{Binding HasSubjects}" LineHeight="1.2" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.Footer>
+                    <BoxView HeightRequest="8" Color="Transparent" />
+                </CollectionView.Footer>
+            </CollectionView>
+        </Grid>
+
+        <!-- Log -->
+        <Grid Grid.Row="3" RowDefinitions="Auto,*" IsVisible="{Binding IsLogTab}" Margin="12,4">
+            <Label Text="Memory mode: the log is hidden. Watch the announcements and remember!" Style="{StaticResource Muted}"
+                   IsVisible="{Binding LogHidden}" HorizontalTextAlignment="Center" Margin="0,20" />
+            <CollectionView Grid.Row="1" ItemsSource="{Binding Log}">
+                <CollectionView.EmptyView>
+                    <Label Text="No guesses yet." Style="{StaticResource Muted}" HorizontalOptions="Center" Margin="0,20" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LogItem">
+                        <Label Text="{Binding Text}" Padding="4,8" FontSize="16">
+                            <Label.Triggers>
+                                <DataTrigger TargetType="Label" Binding="{Binding Correct}" Value="True">
+                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Success}, Dark={StaticResource SuccessDark}}" />
+                                    <Setter Property="FontAttributes" Value="Bold" />
+                                </DataTrigger>
+                            </Label.Triggers>
+                        </Label>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+
+        <!-- Chat -->
+        <Grid Grid.Row="3" RowDefinitions="*,Auto" IsVisible="{Binding IsChatTab}" Margin="12,4">
+            <CollectionView ItemsSource="{Binding Chat}" ItemsUpdatingScrollMode="KeepLastItemInView">
+                <CollectionView.EmptyView>
+                    <Label Text="Private to your empire. Help your emperor remember!" Style="{StaticResource Muted}"
+                           HorizontalTextAlignment="Center" Margin="0,20" />
+                </CollectionView.EmptyView>
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ChatItem">
+                        <VerticalStackLayout Padding="4,6">
+                            <Label Text="{Binding Sender}" Style="{StaticResource Muted}" FontAttributes="Bold" FontSize="13" />
+                            <Label Text="{Binding Text}" />
+                        </VerticalStackLayout>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+            <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="8" Padding="0,6">
+                <Entry Text="{Binding ChatText}" Placeholder="Message your empire" MaxLength="300"
+                       ReturnType="Send" ReturnCommand="{Binding SendChatCommand}" SemanticProperties.Description="Chat message" />
+                <Button Grid.Column="1" Text="Send" Command="{Binding SendChatCommand}" SemanticProperties.Description="Send message" />
+            </Grid>
+        </Grid>
+
+        <!-- Guess panel: only on your turn -->
+        <Border Grid.Row="4" Style="{StaticResource Card}" Margin="12,4,12,12" IsVisible="{Binding IsMyTurn}"
+                Stroke="{AppThemeBinding Light={StaticResource Gold}, Dark={StaticResource GoldBright}}" StrokeThickness="2">
+            <VerticalStackLayout Spacing="8">
+                <Label Text="{Binding GuessPrompt}" FontAttributes="Bold" />
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <Entry Text="{Binding GuessText}" Placeholder="Their secret name" MaxLength="60"
+                           IsTextPredictionEnabled="False" IsSpellCheckEnabled="False"
+                           ReturnType="Go" ReturnCommand="{Binding GuessCommand}" SemanticProperties.Description="Your guess" />
+                    <Button Grid.Column="1" Text="Guess" Command="{Binding GuessCommand}" SemanticProperties.Description="Make your guess" />
+                </Grid>
+                <Label Text="{Binding Error}" Style="{StaticResource ErrorText}"
+                       IsVisible="{Binding Error, Converter={toolkit:IsStringNotNullOrEmptyConverter}}" />
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Announcement toast -->
+        <Border x:Name="Toast" Grid.Row="3" VerticalOptions="End" Margin="16,8"
+                Style="{StaticResource Card}" Opacity="0" InputTransparent="True"
+                BackgroundColor="{AppThemeBinding Light={StaticResource Royal}, Dark={StaticResource GoldBright}}">
+            <Label x:Name="ToastLabel" Text="{Binding ToastText}" FontSize="17" FontAttributes="Bold" HorizontalTextAlignment="Center"
+                   TextColor="{AppThemeBinding Light={StaticResource White}, Dark={StaticResource RoyalDeep}}" />
+        </Border>
+    </Grid>
+</views:RoomPage>

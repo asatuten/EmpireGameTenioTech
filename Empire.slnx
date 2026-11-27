@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Empire.App/Empire.App.csproj" />
+    <Project Path="src/Empire.Core/Empire.Core.csproj" />
+    <Project Path="src/Empire.Server/Empire.Server.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Empire.Tests/Empire.Tests.csproj" />
+  </Folder>
+</Solution>

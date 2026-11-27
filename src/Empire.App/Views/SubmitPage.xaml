@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:RoomPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+                xmlns:vm="clr-namespace:Empire.App.ViewModels"
+                xmlns:views="clr-namespace:Empire.App.Views"
+                x:Class="Empire.App.Views.SubmitPage"
+                x:DataType="vm:SubmitViewModel"
+                Title="Choose a name">
+    <Grid RowDefinitions="Auto,*">
+        <views:ConnectionBanner />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20" Spacing="18">
+                <Label Text="Pick a famous name" Style="{StaticResource Title}" HorizontalTextAlignment="Center"
+                       SemanticProperties.HeadingLevel="Level1" />
+                <Label Text="Someone real or fictional. Keep it secret!" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+
+                <Border Style="{StaticResource Card}" IsVisible="{Binding Category, Converter={toolkit:IsStringNotNullOrEmptyConverter}}">
+                    <VerticalStackLayout HorizontalOptions="Center">
+                        <Label Text="CATEGORY" Style="{StaticResource Muted}" HorizontalOptions="Center" CharacterSpacing="3" />
+                        <Label Text="{Binding Category}" Style="{StaticResource Heading}" HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="{Binding Countdown}" Style="{StaticResource Countdown}" IsVisible="{Binding HasTimer}"
+                       SemanticProperties.Description="{Binding Countdown, StringFormat='{0} seconds left'}" />
+
+                <VerticalStackLayout Spacing="10" IsVisible="{Binding HasSubmitted, Converter={toolkit:InvertedBoolConverter}}">
+                    <Entry Text="{Binding NameEntry}" Placeholder="e.g. Cleopatra" MaxLength="{Binding MaxLength}" FontSize="22"
+                           ReturnType="Done" ReturnCommand="{Binding SubmitCommand}" SemanticProperties.Description="Your secret name" />
+                    <Button Text="Submit secretly" Command="{Binding SubmitCommand}" SemanticProperties.Description="Submit your name" />
+                </VerticalStackLayout>
+
+                <Border Style="{StaticResource Card}" IsVisible="{Binding HasSubmitted}">
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="Your secret name" Style="{StaticResource Muted}" HorizontalOptions="Center" />
+                        <Label Text="{Binding YourName}" Style="{StaticResource Heading}" FontSize="26" HorizontalTextAlignment="Center" />
+                        <Label Text="Waiting for the others…" Style="{StaticResource Muted}" HorizontalOptions="Center" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Label Text="{Binding Error}" Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center"
+                       IsVisible="{Binding Error, Converter={toolkit:IsStringNotNullOrEmptyConverter}}" />
+
+                <VerticalStackLayout Spacing="6">
+                    <ProgressBar Progress="{Binding Progress}" />
+                    <Label Text="{Binding ProgressText}" Style="{StaticResource Muted}" HorizontalOptions="Center" />
+                </VerticalStackLayout>
+
+                <Button Text="Start now (host)" Style="{StaticResource SecondaryButton}" Command="{Binding CloseSubmissionsCommand}"
+                        IsVisible="{Binding IsHost}" SemanticProperties.Description="Close submissions now" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</views:RoomPage>

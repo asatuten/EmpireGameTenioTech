@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:RoomPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+                xmlns:vm="clr-namespace:Empire.App.ViewModels"
+                xmlns:views="clr-namespace:Empire.App.Views"
+                x:Class="Empire.App.Views.RoundOverPage"
+                x:DataType="vm:RoundOverViewModel"
+                Title="Round over">
+    <Grid RowDefinitions="Auto,*">
+        <views:ConnectionBanner />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20" Spacing="16">
+                <Label x:Name="Trophy" Text="🏆" FontSize="64" HorizontalOptions="Center" />
+                <Label Text="{Binding Headline}" Style="{StaticResource Title}" HorizontalTextAlignment="Center"
+                       SemanticProperties.HeadingLevel="Level1" />
+                <Label Text="{Binding Subline}" Style="{StaticResource Muted}" HorizontalTextAlignment="Center" />
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Who was who" Style="{StaticResource Heading}" SemanticProperties.HeadingLevel="Level2" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Reveal}" Spacing="6">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:RevealRow">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" SemanticProperties.Description="{Binding Accessible}">
+                                        <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="17" />
+                                        <Label Grid.Column="1" Text="{Binding Who}" VerticalOptions="Center">
+                                            <Label.Triggers>
+                                                <DataTrigger TargetType="Label" Binding="{Binding IsDecoy}" Value="True">
+                                                    <Setter Property="TextColor" Value="{AppThemeBinding Light={StaticResource Danger}, Dark={StaticResource DangerDark}}" />
+                                                    <Setter Property="FontAttributes" Value="Italic" />
+                                                </DataTrigger>
+                                            </Label.Triggers>
+                                        </Label>
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="8">
+                        <Label Text="Scores" Style="{StaticResource Heading}" SemanticProperties.HeadingLevel="Level2" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Scores}" Spacing="6">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ScoreRow">
+                                    <Grid ColumnDefinitions="*,Auto" SemanticProperties.Description="{Binding Accessible}">
+                                        <Label Text="{Binding Name}" FontSize="17" />
+                                        <Label Grid.Column="1" Text="{Binding ScoreText}" FontSize="17" FontAttributes="Bold" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <views:HostSettingsView BindingContext="{Binding Settings}" IsVisible="{Binding IsHost}" />
+
+                <Button Text="Play again" Command="{Binding PlayAgainCommand}" IsVisible="{Binding IsHost}" FontSize="19"
+                        SemanticProperties.Description="Start the next round" />
+                <Label Text="{Binding WaitingText}" Style="{StaticResource Muted}" HorizontalTextAlignment="Center"
+                       IsVisible="{Binding WaitingText, Converter={toolkit:IsStringNotNullOrEmptyConverter}}" />
+                <Label Text="{Binding Error}" Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center"
+                       IsVisible="{Binding Error, Converter={toolkit:IsStringNotNullOrEmptyConverter}}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</views:RoomPage>

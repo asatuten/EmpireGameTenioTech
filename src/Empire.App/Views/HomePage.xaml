@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:Empire.App.ViewModels"
+             x:Class="Empire.App.Views.HomePage"
+             x:DataType="vm:HomeViewModel"
+             Shell.NavBarIsVisible="False"
+             Title="Empire">
+    <ScrollView>
+        <VerticalStackLayout Padding="24,64,24,32" Spacing="18" MaximumWidthRequest="560">
+            <Label x:Name="Crown" Text="👑" FontSize="64" HorizontalOptions="Center" SemanticProperties.Description="Crown" />
+            <Label Text="EMPIRE" Style="{StaticResource Title}" FontSize="44" CharacterSpacing="8"
+                   HorizontalOptions="Center" SemanticProperties.HeadingLevel="Level1" />
+            <Label Text="Remember the names. Build your empire." Style="{StaticResource Muted}" HorizontalOptions="Center" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Your name" Style="{StaticResource Heading}" FontSize="17" />
+                    <Entry Text="{Binding DisplayName}" Placeholder="What should we call you?" MaxLength="20"
+                           ReturnType="Done" SemanticProperties.Description="Your display name" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource Card}" IsVisible="{Binding LastRoomCode, Converter={toolkit:IsStringNotNullOrEmptyConverter}}">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label Text="Back to your game?" FontAttributes="Bold" />
+                        <Label Text="{Binding LastRoomCode, StringFormat='Room {0}'}" Style="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                    <Button Grid.Column="1" Text="Rejoin" Command="{Binding RejoinCommand}"
+                            SemanticProperties.Description="Rejoin your last room" />
+                </Grid>
+            </Border>
+
+            <Button Text="Create a room" Command="{Binding CreateRoomCommand}" FontSize="19"
+                    SemanticProperties.Description="Create a new room and become host" />
+
+            <Border Style="{StaticResource Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Join a room" Style="{StaticResource Heading}" FontSize="17" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Entry Text="{Binding RoomCode}" Placeholder="5-letter code" MaxLength="5"
+                               FontSize="22" CharacterSpacing="4" IsTextPredictionEnabled="False" IsSpellCheckEnabled="False"
+                               ReturnType="Go" ReturnCommand="{Binding JoinRoomCommand}"
+                               SemanticProperties.Description="Room code">
+                            <Entry.Keyboard>
+                                <Keyboard x:FactoryMethod="Create">
+                                    <x:Arguments>
+                                        <KeyboardFlags>CapitalizeCharacter</KeyboardFlags>
+                                    </x:Arguments>
+                                </Keyboard>
+                            </Entry.Keyboard>
+                        </Entry>
+                        <Button Grid.Column="1" Text="Join" Command="{Binding JoinRoomCommand}" Style="{StaticResource SecondaryButton}"
+                                SemanticProperties.Description="Join room with this code" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+            <Label Text="{Binding Error}" Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center"
+                   IsVisible="{Binding Error, Converter={toolkit:IsStringNotNullOrEmptyConverter}}" />
+
+            <HorizontalStackLayout HorizontalOptions="Center" Spacing="24">
+                <Button Text="History" Style="{StaticResource LinkButton}" Command="{Binding OpenHistoryCommand}"
+                        SemanticProperties.Description="Past games" />
+                <Button Text="Settings" Style="{StaticResource LinkButton}" Command="{Binding OpenSettingsCommand}"
+                        SemanticProperties.Description="App settings" />
+            </HorizontalStackLayout>
+            <Label Text="{Binding ServerLabel}" Style="{StaticResource Muted}" FontSize="12" HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

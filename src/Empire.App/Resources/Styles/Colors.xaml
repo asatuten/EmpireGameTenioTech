@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<ResourceDictionary
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- Royal purple + gold. High contrast so it reads at a glance in a noisy room. -->
+    <Color x:Key="Royal">#3B1F6B</Color>
+    <Color x:Key="RoyalDeep">#1C0D38</Color>
+    <Color x:Key="RoyalLight">#B9A6E3</Color>
+    <Color x:Key="Gold">#C8971E</Color>
+    <Color x:Key="GoldBright">#E2B93B</Color>
+    <Color x:Key="Parchment">#FBF6EA</Color>
+    <Color x:Key="ParchmentDim">#F1E8D2</Color>
+    <Color x:Key="Ink">#1E1630</Color>
+    <Color x:Key="InkMuted">#5E5574</Color>
+    <Color x:Key="Night">#120B21</Color>
+    <Color x:Key="NightCard">#21173A</Color>
+    <Color x:Key="NightText">#F4EEFF</Color>
+    <Color x:Key="NightMuted">#B3A8CC</Color>
+    <Color x:Key="Success">#1F8A4C</Color>
+    <Color x:Key="SuccessDark">#4CD787</Color>
+    <Color x:Key="Danger">#B3261E</Color>
+    <Color x:Key="DangerDark">#FF7A70</Color>
+    <Color x:Key="White">#FFFFFF</Color>
+    <Color x:Key="Black">#000000</Color>
+</ResourceDictionary>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentView xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+             xmlns:vm="clr-namespace:Empire.App.ViewModels"
+             x:Class="Empire.App.Views.HostSettingsView"
+             x:DataType="vm:HostSettingsViewModel">
+    <Border Style="{StaticResource Card}">
+        <VerticalStackLayout Spacing="12">
+            <Label Text="Rules" Style="{StaticResource Heading}" SemanticProperties.HeadingLevel="Level2" />
+
+            <!-- Read-only for everyone but the host -->
+            <Label Text="{Binding Summary}" IsVisible="{Binding IsHost, Converter={toolkit:InvertedBoolConverter}}" LineHeight="1.3" />
+
+            <VerticalStackLayout Spacing="12" IsVisible="{Binding IsHost}">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Category prompt (optional)" Style="{StaticResource Muted}" />
+                    <Entry Text="{Binding CategoryPrompt}" Placeholder="e.g. fictional characters" MaxLength="100"
+                           ReturnType="Done" ReturnCommand="{Binding CommitCategoryCommand}"
+                           SemanticProperties.Description="Category prompt shown to everyone">
+                        <Entry.Behaviors>
+                            <toolkit:EventToCommandBehavior EventName="Unfocused" Command="{Binding CommitCategoryCommand}" />
+                        </Entry.Behaviors>
+                    </Entry>
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <Label Text="{Binding DecoyText}" VerticalOptions="Center" />
+                    <Stepper Grid.Column="1" Minimum="0" Maximum="3" Increment="1" Value="{Binding DecoyCount}"
+                             SemanticProperties.Description="Number of decoy names" />
+                </Grid>
+
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Reveal time" Style="{StaticResource Muted}" />
+                    <Picker ItemsSource="{Binding RevealChoices}" SelectedIndex="{Binding RevealIndex}" Title="Reveal time"
+                            SemanticProperties.Description="How long the name list is shown" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Submission timer" Style="{StaticResource Muted}" />
+                    <Picker ItemsSource="{Binding TimerChoices}" SelectedIndex="{Binding SubmissionTimerIndex}" Title="Submission timer"
+                            SemanticProperties.Description="Submission timer" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="Turn timer" Style="{StaticResource Muted}" />
+                    <Picker ItemsSource="{Binding TimerChoices}" SelectedIndex="{Binding TurnTimerIndex}" Title="Turn timer"
+                            SemanticProperties.Description="Turn timer" />
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,Auto">
+                    <VerticalStackLayout>
+                        <Label Text="Show guess log" />
+                        <Label Text="Off = pure memory mode" Style="{StaticResource Muted}" />
+                    </VerticalStackLayout>
+                    <Switch Grid.Column="1" IsToggled="{Binding GuessLogVisible}" VerticalOptions="Center"
+                            SemanticProperties.Description="Show guess log" />
+                </Grid>
+            </VerticalStackLayout>
+
+            <Label Text="{Binding Error}" Style="{StaticResource ErrorText}"
+                   IsVisible="{Binding Error, Converter={toolkit:IsStringNotNullOrEmptyConverter}}" />
+        </VerticalStackLayout>
+    </Border>
+</ContentView>

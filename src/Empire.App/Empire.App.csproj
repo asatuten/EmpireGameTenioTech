@@ -1,0 +1,64 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<!-- iOS only for now. To add Android later: append ;net10.0-android (Platforms/Android is kept for that). -->
+		<TargetFrameworks>net10.0-ios</TargetFrameworks>
+
+		<OutputType>Exe</OutputType>
+		<RootNamespace>Empire.App</RootNamespace>
+		<UseMaui>true</UseMaui>
+		<SingleProject>true</SingleProject>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<Nullable>enable</Nullable>
+
+		<ApplicationTitle>Empire</ApplicationTitle>
+		<!-- Must match the bundle id registered in your Apple Developer account / App Store Connect. -->
+		<ApplicationId Condition="'$(ApplicationId)' == ''">com.teniotech.empire</ApplicationId>
+
+		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+		<!-- Bump for every TestFlight upload (or pass -p:ApplicationVersion=N). -->
+		<ApplicationVersion Condition="'$(ApplicationVersion)' == ''">1</ApplicationVersion>
+
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+
+		<!-- The installed iOS workload pins Xcode 27.0; 27.1 works. Remove once the workload catches up. -->
+		<ValidateXcodeVersion>false</ValidateXcodeVersion>
+		<MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
+
+		<!-- Default server baked into Release builds: dotnet publish ... -p:EmpireServerUrl=https://your-server -->
+		<EmpireServerUrl Condition="'$(EmpireServerUrl)' == ''"></EmpireServerUrl>
+	</PropertyGroup>
+
+	<!-- App Store / TestFlight signing (team MVJH87RW95). -->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release' And '$(RuntimeIdentifier)' == 'ios-arm64'">
+		<CodesignKey>Apple Distribution: ASA CHARLES TUTEN (MVJH87RW95)</CodesignKey>
+		<CodesignProvision>Empire Game Profile</CodesignProvision>
+		<ArchiveOnBuild>true</ArchiveOnBuild>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<AssemblyMetadata Include="EmpireServerUrl" Value="$(EmpireServerUrl)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#2A1450" />
+		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#2A1450" BaseSize="128,128" />
+		<MauiImage Include="Resources\Images\*" />
+		<MauiFont Include="Resources\Fonts\*" />
+		<MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
+		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+		<PackageReference Include="CommunityToolkit.Maui" Version="16.0.0" />
+		<PackageReference Include="Microsoft.AspNetCore.SignalR.Client" Version="10.0.15" />
+		<PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<ProjectReference Include="..\Empire.Core\Empire.Core.csproj" />
+	</ItemGroup>
+
+</Project>

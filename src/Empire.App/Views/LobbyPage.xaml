@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:RoomPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
+                xmlns:vm="clr-namespace:Empire.App.ViewModels"
+                xmlns:views="clr-namespace:Empire.App.Views"
+                x:Class="Empire.App.Views.LobbyPage"
+                x:DataType="vm:LobbyViewModel"
+                Title="Lobby">
+    <Grid RowDefinitions="Auto,*">
+        <views:ConnectionBanner />
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20" Spacing="16">
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="4" HorizontalOptions="Center">
+                        <Label Text="ROOM CODE" Style="{StaticResource Muted}" HorizontalOptions="Center" CharacterSpacing="3" />
+                        <Label Text="{Binding RoomCode}" Style="{StaticResource Title}" FontSize="48" CharacterSpacing="10"
+                               HorizontalOptions="Center" SemanticProperties.Description="{Binding RoomCode, StringFormat='Room code {0}'}" />
+                        <Button Text="Share code" Style="{StaticResource SecondaryButton}" Command="{Binding ShareCommand}"
+                                HorizontalOptions="Center" SemanticProperties.Description="Share the room code" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <VerticalStackLayout Spacing="10">
+                        <Label Text="{Binding PlayerCountText}" Style="{StaticResource Heading}" SemanticProperties.HeadingLevel="Level2" />
+                        <VerticalStackLayout BindableLayout.ItemsSource="{Binding Players}" Spacing="8">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PlayerRow">
+                                    <Grid ColumnDefinitions="*,Auto" SemanticProperties.Description="{Binding Accessible}">
+                                        <VerticalStackLayout>
+                                            <Label Text="{Binding Name}" FontSize="18" FontAttributes="Bold" />
+                                            <Label Text="{Binding Tags}" Style="{StaticResource Muted}"
+                                                   IsVisible="{Binding Tags, Converter={toolkit:IsStringNotNullOrEmptyConverter}}" />
+                                        </VerticalStackLayout>
+                                        <Label Grid.Column="1" Text="{Binding Detail}" Style="{StaticResource Muted}" VerticalOptions="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                </Border>
+
+                <views:HostSettingsView BindingContext="{Binding Settings}" />
+
+                <Label Text="{Binding StartHint}" Style="{StaticResource Muted}" HorizontalOptions="Center" />
+                <Button Text="Start round" Command="{Binding StartCommand}" IsVisible="{Binding IsHost}" IsEnabled="{Binding CanStart}"
+                        FontSize="19" SemanticProperties.Description="Start the round" />
+                <Label Text="{Binding Error}" Style="{StaticResource ErrorText}" HorizontalTextAlignment="Center"
+                       IsVisible="{Binding Error, Converter={toolkit:IsStringNotNullOrEmptyConverter}}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</views:RoomPage>

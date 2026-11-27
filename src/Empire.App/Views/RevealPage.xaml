@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<views:RoomPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                xmlns:vm="clr-namespace:Empire.App.ViewModels"
+                xmlns:views="clr-namespace:Empire.App.Views"
+                x:Class="Empire.App.Views.RevealPage"
+                x:DataType="vm:RevealViewModel"
+                Title="Memorize!">
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Padding="0">
+        <views:ConnectionBanner />
+        <VerticalStackLayout Grid.Row="1" Padding="20,16,20,8" Spacing="8">
+            <Label Text="Memorize the names" Style="{StaticResource Title}" HorizontalTextAlignment="Center"
+                   SemanticProperties.HeadingLevel="Level1" />
+            <Label Text="They disappear when the timer runs out." Style="{StaticResource Muted}" HorizontalOptions="Center" />
+            <Label x:Name="CountdownLabel" Text="{Binding Countdown}" Style="{StaticResource Countdown}"
+                   SemanticProperties.Description="{Binding Countdown, StringFormat='{0} seconds left'}" />
+            <ProgressBar x:Name="Bar" Progress="{Binding Progress}" />
+        </VerticalStackLayout>
+        <CollectionView Grid.Row="2" ItemsSource="{Binding Names}" Margin="16,0">
+            <CollectionView.ItemsLayout>
+                <LinearItemsLayout Orientation="Vertical" ItemSpacing="8" />
+            </CollectionView.ItemsLayout>
+            <CollectionView.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <Border Style="{StaticResource Card}" Padding="14,12">
+                        <Label Text="{Binding .}" FontSize="22" FontAttributes="Bold" HorizontalTextAlignment="Center" />
+                    </Border>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+        <Label Grid.Row="3" Text="{Binding YourName, StringFormat='Yours: {0}'}" Style="{StaticResource Muted}"
+               HorizontalOptions="Center" Margin="0,8,0,20" />
+    </Grid>
+</views:RoomPage>
